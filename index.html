@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadMaker — VST Audio Plugin</title>
+  <script>
+      (function () {
+          const VALID_THEMES = ["default", "dark", "kasane", "neru"];
+          try {
+              const saved = localStorage.getItem("leadmaker-theme");
+                  if (VALID_THEMES.includes(saved)) {
+                     document.documentElement.setAttribute("data-theme", saved);
+                  }
+          } catch (e) {}
+      })();
+  </script>
+    <style>
+/* watshu lookin at twin
+
+    im  running on 1hour of sleep, the unemployment life is awesome
+*/
+    :root,
+    [data-theme="default"] {
+      --bg-canvas: #F3F3F0;
+      --tray-top: #E1E1DB;
+      --tray-bot: #ECECE7;
+      --card-fill: #FFFFFF;
+      --card-top: #FAFAF7;
+      --card-bot: #E3E3DC;
+      --header-top: #FCFCFA;
+      --header-bot: #DADAD3;
+      --inset-bg: #F7F7F5;
+      --lcd-top: #E7E7E1;
+      --lcd-bot: #F0F0EB;
+      --border: #E0E0DA;
+      --track-bg: #E5E5DF;
+      --knob-border: #D3D3CC;
+      --toggle-off: #B5B5BC;
+      --text-primary: #4A4A4A;
+      --text-muted: #7C7C7C;
+      --text-emboss: rgba(255, 255, 255, 0.85);
+      --accent: #2563EB;
+      --accent-dark: #1D4ED8;
+      --accent-light: #4B83F8;
+      --bevel-light: rgba(255, 255, 255, 0.82);
+      --bevel-dark: rgba(0, 0, 0, 0.24);
+      --seam-dark: rgba(0, 0, 0, 0.26);
+      --hairline-hi: rgba(255, 255, 255, 0.22);
+      --hairline-lo: rgba(0, 0, 0, 0.032);
+      --lcd-scanline: rgba(0, 0, 0, 0.03);
+      --lcd-sheen-top: rgba(255, 255, 255, 0.34);
+      --lcd-sheen-bot: rgba(255, 255, 255, 0.05);
+      --lcd-grid: rgba(0, 0, 0, 0.11);
+      --lcd-zero: rgba(0, 0, 0, 0.26);
+      --screw-hi: #F6F6F2;
+      --screw-lo: #989892;
+      --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.14);
+      --btn-text: #FFFFFF;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #121215;
+      --tray-top: #0C0C0F;
+      --tray-bot: #16161B;
+      --card-fill: #1B1B1F;
+      --card-top: #26262C;
+      --card-bot: #16161A;
+      --header-top: #2A2A31;
+      --header-bot: #151519;
+      --inset-bg: #141418;
+      --lcd-top: #0A0A0D;
+      --lcd-bot: #121216;
+      --border: #2D2D35;
+      --track-bg: #2C2C34;
+      --knob-border: #3E3E48;
+      --toggle-off: #5A5A66;
+      --text-primary: #E4E4E8;
+      --text-muted: #8E8E98;
+      --text-emboss: rgba(0, 0, 0, 0.72);
+      --accent: #3B82F6;
+      --accent-dark: #2563EB;
+      --accent-light: #60A5FA;
+      --bevel-light: rgba(255, 255, 255, 0.13);
+      --bevel-dark: rgba(0, 0, 0, 0.55);
+      --seam-dark: rgba(0, 0, 0, 0.72);
+      --hairline-hi: rgba(255, 255, 255, 0.025);
+      --hairline-lo: rgba(0, 0, 0, 0.09);
+      --lcd-scanline: rgba(0, 0, 0, 0.18);
+      --lcd-sheen-top: rgba(255, 255, 255, 0.08);
+      --lcd-sheen-bot: rgba(255, 255, 255, 0.01);
+      --lcd-grid: rgba(255, 255, 255, 0.08);
+      --lcd-zero: rgba(255, 255, 255, 0.22);
+      --screw-hi: #5A5A64;
+      --screw-lo: #1F1F25;
+      --shadow-card: 0 3px 6px rgba(0, 0, 0, 0.50);
+      --btn-text: #FFFFFF;
+    }
+
+    [data-theme="kasane"] {
+      --bg-canvas: #141113;
+      --tray-top: #0E0B0D;
+      --tray-bot: #181417;
+      --card-fill: #1F1A1D;
+      --card-top: #2B2428;
+      --card-bot: #181416;
+      --header-top: #2F272C;
+      --header-bot: #171316;
+      --inset-bg: #171316;
+      --lcd-top: #0C090B;
+      --lcd-bot: #141013;
+      --border: #352B30;
+      --track-bg: #32282D;
+      --knob-border: #493A41;
+      --toggle-off: #6B5660;
+      --text-primary: #F0E6E9;
+      --text-muted: #A28D95;
+      --text-emboss: rgba(0, 0, 0, 0.72);
+      --accent: #E63946;
+      --accent-dark: #BA222F;
+      --accent-light: #F25C68;
+      --bevel-light: rgba(255, 255, 255, 0.13);
+      --bevel-dark: rgba(0, 0, 0, 0.55);
+      --seam-dark: rgba(0, 0, 0, 0.72);
+      --hairline-hi: rgba(255, 255, 255, 0.025);
+      --hairline-lo: rgba(0, 0, 0, 0.09);
+      --lcd-scanline: rgba(0, 0, 0, 0.18);
+      --lcd-sheen-top: rgba(255, 255, 255, 0.08);
+      --lcd-sheen-bot: rgba(255, 255, 255, 0.01);
+      --lcd-grid: rgba(255, 255, 255, 0.08);
+      --lcd-zero: rgba(255, 255, 255, 0.22);
+      --screw-hi: #64545C;
+      --screw-lo: #231C20;
+      --shadow-card: 0 3px 6px rgba(0, 0, 0, 0.52);
+      --btn-text: #FFFFFF;
+    }
+
+    [data-theme="neru"] {
+      --bg-canvas: #141410;
+      --tray-top: #0E0E0A;
+      --tray-bot: #181813;
+      --card-fill: #1E1E19;
+      --card-top: #2B2A22;
+      --card-bot: #181813;
+      --header-top: #2E2D24;
+      --header-bot: #161611;
+      --inset-bg: #161612;
+      --lcd-top: #0C0C08;
+      --lcd-bot: #14140F;
+      --border: #353328;
+      --track-bg: #323025;
+      --knob-border: #4B4736;
+      --toggle-off: #6B664E;
+      --text-primary: #F2F0E4;
+      --text-muted: #A09C86;
+      --text-emboss: rgba(0, 0, 0, 0.72);
+      --accent: #F5C518;
+      --accent-dark: #C99D08;
+      --accent-light: #FFD645;
+      --bevel-light: rgba(255, 255, 255, 0.13);
+      --bevel-dark: rgba(0, 0, 0, 0.55);
+      --seam-dark: rgba(0, 0, 0, 0.72);
+      --hairline-hi: rgba(255, 255, 255, 0.025);
+      --hairline-lo: rgba(0, 0, 0, 0.09);
+      --lcd-scanline: rgba(0, 0, 0, 0.18);
+      --lcd-sheen-top: rgba(255, 255, 255, 0.08);
+      --lcd-sheen-bot: rgba(255, 255, 255, 0.01);
+      --lcd-grid: rgba(255, 255, 255, 0.08);
+      --lcd-zero: rgba(255, 255, 255, 0.22);
+      --screw-hi: #64604E;
+      --screw-lo: #23221B;
+      --shadow-card: 0 3px 6px rgba(0, 0, 0, 0.52);
+      --btn-text: #1B1A12;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Verdana, Tahoma, "Segoe UI", Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          var(--hairline-hi) 0px,
+          var(--hairline-hi) 1px,
+          transparent 1px,
+          transparent 2px,
+          var(--hairline-lo) 2px,
+          var(--hairline-lo) 3px,
+          transparent 3px,
+          transparent 4px
+        ),
+        linear-gradient(to bottom, var(--tray-top), var(--tray-bot));
+      background-attachment: fixed;
+      padding: 20px 12px 32px;
+      min-height: 100vh;
+    }
+    .rack-shell {
+      max-width: 880px;
+      margin: 0 auto;
+      border-radius: 6px;
+      border: 1px solid var(--seam-dark);
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to bottom, var(--tray-top), var(--tray-bot));
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 var(--bevel-light);
+      overflow: hidden;
+    }
+
+    .top-header {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+      padding: 8px 16px;
+      background-image:
+        linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.30) 0%,
+          rgba(255, 255, 255, 0.08) 49%,
+          rgba(0, 0, 0, 0.04) 50%,
+          rgba(0, 0, 0, 0.08) 100%
+        ),
+        repeating-linear-gradient(
+          to bottom,
+          var(--hairline-hi) 0px,
+          transparent 1px,
+          var(--hairline-lo) 2px,
+          transparent 3px
+        ),
+        linear-gradient(to bottom, var(--header-top), var(--header-bot));
+      border-bottom: 1px solid var(--seam-dark);
+      box-shadow: inset 0 1px 0 var(--bevel-light);
+    }
+
+    [data-theme="dark"] .top-header,
+    [data-theme="kasane"] .top-header,
+    [data-theme="neru"] .top-header {
+      background-image:
+        linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.08) 0%,
+          rgba(255, 255, 255, 0.02) 49%,
+          rgba(0, 0, 0, 0.14) 50%,
+          rgba(0, 0, 0, 0.22) 100%
+        ),
+        repeating-linear-gradient(
+          to bottom,
+          var(--hairline-hi) 0px,
+          transparent 1px,
+          var(--hairline-lo) 2px,
+          transparent 3px
+        ),
+        linear-gradient(to bottom, var(--header-top), var(--header-bot));
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .wordmark {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      text-shadow: 0 1px 0 var(--text-emboss);
+      user-select: none;
+    }
+
+    .theme-select-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .theme-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      font-family: Verdana, Tahoma, "Segoe UI", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding: 4px 28px 4px 9px;
+      min-width: 138px;
+      border-radius: 4px;
+      border: 1px solid var(--seam-dark);
+      cursor: pointer;
+      background-image:
+        linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.26) 0%,
+          rgba(255, 255, 255, 0.06) 49%,
+          rgba(0, 0, 0, 0.06) 50%,
+          rgba(0, 0, 0, 0.12) 100%
+        ),
+        linear-gradient(to bottom, var(--card-top), var(--card-bot));
+      box-shadow:
+        inset 0 1px 0 var(--bevel-light),
+        0 1px 1px rgba(0, 0, 0, 0.08);
+    }
+
+    .theme-select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .theme-select option {
+      background-color: var(--card-fill);
+      color: var(--text-primary);
+    }
+
+    .select-chevron-bay {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      bottom: 1px;
+      width: 21px;
+      border-left: 1px solid var(--seam-dark);
+      border-radius: 0 3px 3px 0;
+      background: rgba(0, 0, 0, 0.06);
+      box-shadow: inset 1px 0 0 var(--bevel-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .signal-chain {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-shadow: 0 1px 0 var(--text-emboss);
+      white-space: nowrap;
+    }
+
+    .rack-body {
+      padding: 12px;
+      border-top: 1px solid var(--bevel-light);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ts took me the longest */
+    .module-card {
+      position: relative;
+      border-radius: 6px;
+      border: 1px solid var(--seam-dark);
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          var(--hairline-hi) 0px,
+          var(--hairline-hi) 1px,
+          transparent 1px,
+          transparent 2px,
+          var(--hairline-lo) 2px,
+          var(--hairline-lo) 3px,
+          transparent 3px,
+          transparent 4px
+        ),
+        linear-gradient(to bottom, var(--card-top), var(--card-bot));
+      box-shadow:
+        var(--shadow-card),
+        inset 0 1px 0 var(--bevel-light),
+        inset 0 -1px 0 var(--bevel-dark);
+      overflow: hidden;
+    }
+
+    .module-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 29px;
+      padding: 0 18px;
+      background-image: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.16),
+        rgba(0, 0, 0, 0.08)
+      );
+      border-bottom: 1px solid var(--seam-dark);
+      box-shadow: 0 1px 0 var(--bevel-light);
+    }
+
+    .module-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      text-shadow: 0 1px 0 var(--text-emboss);
+      margin: 0;
+    }
+
+    .module-subtitle {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      text-shadow: 0 1px 0 var(--text-emboss);
+    }
+
+    /* fucking screws */
+    .screw {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle at 32% 32%, var(--screw-hi), var(--screw-lo));
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.40),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      z-index: 2;
+    }
+
+    .screw::before,
+    .screw::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      background: rgba(0, 0, 0, 0.60);
+      transform-origin: center;
+    }
+
+    .screw::before {
+      width: 4px;
+      height: 1px;
+      transform: translate(-50%, -50%) rotate(25deg);
+    }
+
+    .screw::after {
+      width: 1px;
+      height: 4px;
+      transform: translate(-50%, -50%) rotate(25deg);
+    }
+
+    .screw.tl { top: 5px; left: 5px; }
+    .screw.tr { top: 5px; right: 5px; }
+    .screw.bl { bottom: 5px; left: 5px; }
+    .screw.br { bottom: 5px; right: 5px; }
+
+    .led-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.55);
+      background: radial-gradient(
+        circle at 32% 30%,
+        #ffffff 0%,
+        var(--led-color, var(--accent)) 45%,
+        rgba(0, 0, 0, 0.5) 100%
+      );
+      box-shadow: 0 0 5px var(--led-color, var(--accent));
+    }
+
+    .led-dot.off {
+      background: radial-gradient(
+        circle at 32% 30%,
+        #8a8a92 0%,
+        var(--toggle-off) 55%,
+        #323238 100%
+      );
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.45);
+    }
+
+    .lcd-screen {
+      position: relative;
+      border-radius: 5px;
+      border: 1px solid var(--seam-dark);
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 2px,
+          var(--lcd-scanline) 2px,
+          var(--lcd-scanline) 3px
+        ),
+        linear-gradient(to bottom, var(--lcd-top), var(--lcd-bot));
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.28),
+        0 1px 0 var(--bevel-light);
+      overflow: hidden;
+    }
+
+    .lcd-screen::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44%;
+      background: linear-gradient(
+        to bottom,
+        var(--lcd-sheen-top),
+        var(--lcd-sheen-bot)
+      );
+      pointer-events: none;
+    }
+
+
+    .hero-content {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 16px;
+      padding: 14px 16px 16px;
+      align-items: center;
+    }
+
+    .hero-desc {
+      margin: 0 0 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .lcd-preview-wrap {
+      padding: 6px;
+    }
+
+    .lcd-preview-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .download-bay {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 5px;
+      border: 1px solid var(--seam-dark);
+      background: rgba(0, 0, 0, 0.05);
+      box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.14),
+        0 1px 0 var(--bevel-light);
+    }
+
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.45);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--btn-text);
+      text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      background-image: linear-gradient(
+        to bottom,
+        var(--accent-light) 0%,
+        var(--accent) 49%,
+        var(--accent-dark) 50%,
+        var(--accent) 100%
+      );
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        0 2px 3px rgba(0, 0, 0, 0.25);
+      transition: filter 0.1s ease, transform 0.05s ease;
+    }
+
+    [data-theme="neru"] .download-btn {
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.40);
+    }
+
+    .download-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .download-btn:active {
+      transform: translateY(1px);
+      background-image: linear-gradient(
+        to bottom,
+        var(--accent-dark) 0%,
+        var(--accent) 100%
+      );
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .download-meta {
+      padding: 6px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .download-meta span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .download-meta .muted {
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .download-status {
+      display: none;
+      margin: 0;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      line-height: 1.4;
+      border-radius: 4px;
+      border: 1px solid var(--seam-dark);
+      background: var(--inset-bg);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+    }
+
+    .download-status.visible {
+      display: block;
+    }
+
+    .download-status code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 10px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .mod-card-body {
+      padding: 10px 11px 12px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .mod-card-body p {
+      margin: 0 0 8px;
+    }
+
+    .mod-card-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .mod-specs {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--seam-dark);
+      box-shadow: inset 0 1px 0 var(--bevel-light);
+      padding-top: 7px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .mod-specs li {
+      margin-bottom: 3px;
+    }
+
+    .mod-specs strong {
+      color: var(--text-primary);
+    }
+
+    .mini-fader {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 8px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      padding: 12px 16px 14px;
+    }
+
+    .details-col h3 {
+      margin: 0 0 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      text-shadow: 0 1px 0 var(--text-emboss);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--seam-dark);
+      box-shadow: 0 1px 0 var(--bevel-light);
+    }
+
+    .workflow-list {
+      margin: 0;
+      padding: 0 0 0 16px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .workflow-list li {
+      margin-bottom: 4px;
+    }
+
+    .theme-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .theme-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      font-family: Verdana, Tahoma, "Segoe UI", Arial, sans-serif;
+      font-size: 11px;
+      color: var(--text-primary);
+      padding: 5px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--seam-dark);
+      background-image: linear-gradient(to bottom, var(--card-top), var(--card-bot));
+      box-shadow: inset 0 1px 0 var(--bevel-light);
+      cursor: pointer;
+    }
+
+    .theme-row:hover {
+      filter: brightness(1.05);
+    }
+
+    .theme-row.active {
+      border-color: var(--accent);
+      box-shadow:
+        inset 0 1px 0 var(--bevel-light),
+        0 0 0 1px var(--accent);
+      font-weight: 700;
+    }
+
+    .theme-row .theme-desc {
+      margin-left: auto;
+      font-size: 9.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .hint-bar {
+      min-height: 32px;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-primary);
+      background-image: linear-gradient(to bottom, var(--tray-top), var(--card-bot));
+      border-top: 1px solid var(--seam-dark);
+      box-shadow: inset 0 1px 0 var(--bevel-light);
+    }
+
+      .demo-body {
+          padding: 12px 16px 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+      }
+
+      .demo-controls {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+      }
+
+      .transport-group {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+      }
+
+      .hw-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          height: 28px;
+          padding: 0 11px;
+          border-radius: 4px;
+          border: 1px solid var(--seam-dark);
+          font-family: Verdana, Tahoma, "Segoe UI", Arial, sans-serif;
+          font-size: 11px;
+          font-weight: 700;
+          color: var(--text-primary);
+          text-shadow: 0 1px 0 var(--text-emboss);
+          cursor: pointer;
+          background-image: linear-gradient( to bottom, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 49%, rgba(0, 0, 0, 0.06) 50%, rgba(0, 0, 0, 0.12) 100% ), linear-gradient(to bottom, var(--card-top), var(--card-bot));
+          box-shadow: inset 0 1px 0 var(--bevel-light), 0 1px 2px rgba(0, 0, 0, 0.16);
+      }
+
+          .hw-btn:hover {
+              filter: brightness(1.06);
+          }
+
+          .hw-btn:active {
+              transform: translateY(1px);
+              box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.28);
+          }
+
+      .play-btn {
+          min-width: 72px;
+      }
+
+      .icon-btn {
+          width: 28px;
+          padding: 0;
+      }
+
+      .ab-switch {
+          display: inline-flex;
+          padding: 2px;
+          gap: 2px;
+          border-radius: 5px;
+          border: 1px solid var(--seam-dark);
+          background: rgba(0, 0, 0, 0.12);
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 var(--bevel-light);
+      }
+
+      .ab-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          height: 24px;
+          padding: 0 10px;
+          border-radius: 3px;
+          border: 1px solid transparent;
+          font-family: Verdana, Tahoma, "Segoe UI", Arial, sans-serif;
+          font-size: 10.5px;
+          font-weight: 700;
+          color: var(--text-muted);
+          text-shadow: 0 1px 0 var(--text-emboss);
+          background: transparent;
+          cursor: pointer;
+      }
+
+          .ab-btn:hover {
+              color: var(--text-primary);
+          }
+
+          .ab-btn.active {
+              color: var(--text-primary);
+              border-color: var(--accent);
+              background-image: linear-gradient(to bottom, var(--card-top), var(--card-bot));
+              box-shadow: inset 0 1px 0 var(--bevel-light), 0 0 0 1px var(--accent);
+          }
+
+      #btnDry.active {
+          border-color: var(--seam-dark);
+          box-shadow: inset 0 1px 0 var(--bevel-light), 0 1px 2px rgba(0, 0, 0, 0.18);
+      }
+
+          #btnDry.active .led-dot {
+              --led-color: #A1A1AA;
+              box-shadow: 0 0 4px rgba(161, 161, 170, 0.75);
+          }
+
+      .demo-vol-wrap {
+          margin-left: auto;
+          display: flex;
+          align-items: center;
+          gap: 7px;
+      }
+
+      .demo-vol-label {
+          font-size: 9.5px;
+          font-weight: 700;
+          letter-spacing: 0.05em;
+          color: var(--text-muted);
+          text-shadow: 0 1px 0 var(--text-emboss);
+      }
+
+      .demo-vol-slider {
+          -webkit-appearance: none;
+          appearance: none;
+          width: 84px;
+          height: 16px;
+          background: transparent;
+          cursor: pointer;
+      }
+
+          .demo-vol-slider::-webkit-slider-runnable-track {
+              height: 5px;
+              border-radius: 3px;
+              background: rgba(0, 0, 0, 0.35);
+              border: 1px solid var(--seam-dark);
+              box-shadow: 0 1px 0 var(--bevel-light);
+          }
+
+          .demo-vol-slider::-webkit-slider-thumb {
+              -webkit-appearance: none;
+              appearance: none;
+              width: 11px;
+              height: 15px;
+              margin-top: -6px;
+              border-radius: 2px;
+              border: 1px solid rgba(0, 0, 0, 0.55);
+              background: linear-gradient(to bottom, var(--card-top), var(--card-bot));
+              box-shadow: inset 0 1px 0 var(--bevel-light), 0 1px 2px rgba(0, 0, 0, 0.35);
+          }
+
+          
+          .demo-vol-slider::-moz-range-track {
+              height: 5px;
+              border-radius: 3px;
+              background: rgba(0, 0, 0, 0.35);
+              border: 1px solid var(--seam-dark);
+              box-shadow: 0 1px 0 var(--bevel-light);
+          }
+
+          .demo-vol-slider::-moz-range-thumb {
+              width: 11px;
+              height: 15px;
+              border-radius: 2px;
+              border: 1px solid rgba(0, 0, 0, 0.55);
+              background: linear-gradient(to bottom, var(--card-top), var(--card-bot));
+              box-shadow: inset 0 1px 0 var(--bevel-light), 0 1px 2px rgba(0, 0, 0, 0.35);
+          }
+
+      .demo-lcd {
+          padding: 8px 10px 10px;
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
+      }
+
+      .demo-lcd-top {
+          position: relative;
+          z-index: 1;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 9.5px;
+          font-weight: 700;
+          letter-spacing: 0.05em;
+      }
+
+      .demo-lcd-badge {
+          color: var(--accent);
+      }
+
+      .demo-lcd.is-dry .demo-lcd-badge {
+          color: var(--text-muted);
+      }
+
+      .demo-lcd-time {
+          font-family: Consolas, "Courier New", monospace;
+          font-size: 10.5px;
+          color: var(--text-primary);
+      }
+
+      .demo-progress-track {
+          position: relative;
+          z-index: 1;
+          height: 8px;
+          border-radius: 4px;
+          background: rgba(0, 0, 0, 0.25);
+          border: 1px solid var(--seam-dark);
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+          cursor: pointer;
+      }
+
+      .demo-progress-fill {
+          height: 100%;
+          width: 0%;
+          border-radius: 3px;
+          background: linear-gradient(to right, var(--accent-dark), var(--accent));
+          box-shadow: 0 0 6px var(--accent);
+          pointer-events: none;
+      }
+
+      .demo-lcd.is-dry .demo-progress-fill {
+          background: var(--text-muted);
+          box-shadow: none;
+      }
+
+      .demo-progress-thumb {
+          position: absolute;
+          top: 50%;
+          left: 0%;
+          width: 10px;
+          height: 12px;
+          transform: translate(-50%, -50%);
+          border-radius: 2px;
+          border: 1px solid rgba(0, 0, 0, 0.55);
+          background: linear-gradient(to bottom, var(--card-top), var(--card-bot));
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.40);
+          pointer-events: none;
+      }
+
+      @media (max-width: 600px) {
+          .ab-switch {
+              order: 3;
+              width: 100%;
+          }
+
+          .ab-btn {
+              flex: 1;
+              justify-content: center;
+          }
+      }
+
+    @media (max-width: 780px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+      }
+
+      .modules-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .modules-grid .module-card:last-child {
+        grid-column: span 2;
+      }
+
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 8px 6px 20px;
+      }
+
+      .modules-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modules-grid .module-card:last-child {
+        grid-column: span 1;
+      }
+
+      .signal-chain {
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="rack-shell">
+
+    <header class="top-header">
+      <div class="header-left">
+        <div style="width: 152px; height:27px; background-image:url('img/LOGO.png');"></div>
+        <div class="theme-select-wrap">
+          <select id="themeSelect" class="theme-select" aria-label="Select UI theme">
+            <option value="default">Default Theme</option>
+            <option value="dark">Dark Mode</option>
+            <option value="kasane">Kasane Theme</option>
+            <option value="neru">Neru Theme</option>
+          </select>
+          <span class="select-chevron-bay" aria-hidden="true">
+            <svg width="9" height="6" viewBox="0 0 9 6" fill="none">
+              <path d="M1 1L4.5 4.5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </div>
+      </div>
+      <div class="signal-chain">Ring &rarr; Dist &rarr; Amp / Cab &rarr; EQ &rarr; Out</div>
+    </header>
+
+    <main class="rack-body">
+
+      <section class="module-card" data-hint="LeadMaker — Badass Distortion Plugin, ring mod, amp/cab, and EQ plugin for expressive leads.">
+        <span class="screw tl" aria-hidden="true"></span>
+        <span class="screw tr" aria-hidden="true"></span>
+        <span class="screw bl" aria-hidden="true"></span>
+        <span class="screw br" aria-hidden="true"></span>
+
+        <div class="module-header">
+          <h2 class="module-title">Description &amp; Download</h2>
+          <span class="module-subtitle">Badass Distorion Plugin</span>
+        </div>
+
+        <div class="hero-content">
+          <div>
+            <p class="hero-desc">
+              <strong>LeadMaker</strong> is a multi-stage distortion plugin . It chains a pre-distortion ring modulator, 6-mode waveshaping distortion, 4 amp &amp; cabinet simulation, and a 3-band EQ into a master output laid out on one compact rack faceplate inspired by 2010 old plugins' UI such as Native Instruments' <strong>FM8</strong> and ReFx's' <strong>Nexus 2.</strong><br /><br /> for now only available on VST3 format.
+            </p>
+
+            <div class="lcd-screen lcd-preview-wrap" aria-label="Signal flow curve preview">
+              <svg class="lcd-preview-svg" viewBox="0 0 540 82" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Transfer, cabinet, and EQ curve previews">
+                <rect x="4" y="4" width="136" height="74" rx="3" fill="none" stroke="var(--lcd-grid)" stroke-width="1" />
+                <line x1="4" y1="41" x2="140" y2="41" stroke="var(--lcd-grid)" stroke-width="1" />
+                <line x1="72" y1="4" x2="72" y2="78" stroke="var(--lcd-grid)" stroke-width="1" />
+                <line x1="12" y1="70" x2="132" y2="12" stroke="var(--lcd-zero)" stroke-width="1" stroke-dasharray="3 3" />
+                <path d="M 12 70 C 44 69, 62 66, 72 41 C 82 16, 100 13, 132 12" fill="none" stroke="var(--text-primary)" stroke-width="4" stroke-opacity="0.18" stroke-linecap="round" />
+                <path d="M 12 70 C 44 69, 62 66, 72 41 C 82 16, 100 13, 132 12" fill="none" stroke="var(--text-primary)" stroke-width="1.8" stroke-linecap="round" />
+                <text x="10" y="15" font-size="8" font-family="Verdana, sans-serif" font-weight="bold" fill="var(--text-muted)">TRANSFER</text>
+
+                <rect x="152" y="4" width="136" height="74" rx="3" fill="none" stroke="var(--lcd-grid)" stroke-width="1" />
+                <line x1="152" y1="36" x2="288" y2="36" stroke="var(--lcd-grid)" stroke-width="1" />
+                <path d="M 156 76 L 156 64 C 172 34, 186 24, 198 32 C 212 42, 222 46, 236 38 C 248 31, 256 18, 264 26 C 272 34, 278 56, 284 76 Z" fill="var(--text-primary)" fill-opacity="0.10" />
+                <path d="M 156 64 C 172 34, 186 24, 198 32 C 212 42, 222 46, 236 38 C 248 31, 256 18, 264 26 C 272 34, 278 56, 284 76" fill="none" stroke="var(--text-primary)" stroke-width="4" stroke-opacity="0.18" stroke-linecap="round" />
+                <path d="M 156 64 C 172 34, 186 24, 198 32 C 212 42, 222 46, 236 38 C 248 31, 256 18, 264 26 C 272 34, 278 56, 284 76" fill="none" stroke="var(--text-primary)" stroke-width="1.7" stroke-linecap="round" />
+                <text x="158" y="15" font-size="8" font-family="Verdana, sans-serif" font-weight="bold" fill="var(--text-muted)">CAB RESPONSE</text>
+
+                <rect x="300" y="4" width="236" height="74" rx="3" fill="none" stroke="var(--lcd-grid)" stroke-width="1" />
+                <line x1="360" y1="4" x2="360" y2="78" stroke="var(--lcd-grid)" stroke-width="1" />
+                <line x1="420" y1="4" x2="420" y2="78" stroke="var(--lcd-grid)" stroke-width="1" />
+                <line x1="480" y1="4" x2="480" y2="78" stroke="var(--lcd-grid)" stroke-width="1" />
+                <line x1="300" y1="44" x2="536" y2="44" stroke="var(--lcd-zero)" stroke-width="1" />
+                <path d="M 304 44 L 304 48 C 340 48, 368 42, 396 32 C 414 25, 428 24, 446 32 C 470 42, 500 39, 532 34 L 532 44 Z" fill="var(--accent)" fill-opacity="0.18" />
+                <path d="M 304 48 C 340 48, 368 42, 396 32 C 414 25, 428 24, 446 32 C 470 42, 500 39, 532 34" fill="none" stroke="var(--accent)" stroke-width="4.5" stroke-opacity="0.28" stroke-linecap="round" />
+                <path d="M 304 48 C 340 48, 368 42, 396 32 C 414 25, 428 24, 446 32 C 470 42, 500 39, 532 34" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" />
+                <circle cx="422" cy="25.5" r="5" fill="var(--accent)" fill-opacity="0.32" />
+                <circle cx="422" cy="25.5" r="3.2" fill="var(--accent)" stroke="rgba(0,0,0,0.45)" stroke-width="0.8" />
+                <circle cx="421" cy="24.5" r="1" fill="#FFFFFF" fill-opacity="0.85" />
+                <text x="306" y="15" font-size="8" font-family="Verdana, sans-serif" font-weight="bold" fill="var(--text-muted)">3-BAND EQ</text>
+                <text x="363" y="73" font-size="7.5" font-family="Verdana, sans-serif" fill="var(--text-muted)">100</text>
+                <text x="423" y="73" font-size="7.5" font-family="Verdana, sans-serif" fill="var(--text-muted)">1k</text>
+                <text x="483" y="73" font-size="7.5" font-family="Verdana, sans-serif" fill="var(--text-muted)">10k</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="download-bay">
+            <a
+              id="downloadBtn"
+              class="download-btn"
+              href="#"
+              data-hint="Download LeadMaker (.exe)"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 12.5h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Download LeadMaker (installer)</span>
+            </a>
+
+            <div class="lcd-screen download-meta">
+              <span>Package: LeadMaker</span>
+              <span class="muted">Format: VST3 Plugin</span>
+              <span class="muted">Version: 1.0</span>
+              <span class="muted">Size: 3.9 MB</span>
+            </div>
+
+            <p id="downloadStatus" class="download-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="modules-grid" aria-label="Plugin modules">
+
+        <article class="module-card" data-hint="Ring Mod — Pre-distortion ring modulator (20 Hz – 2 kHz) for tremolo, metallic, or bell-like harmonics.">
+          <span class="screw tl" aria-hidden="true"></span> <!-- i fucking hate these screws -->
+          <span class="screw tr" aria-hidden="true"></span>
+          <span class="screw bl" aria-hidden="true"></span>
+          <span class="screw br" aria-hidden="true"></span>
+          <div class="module-header">
+            <h2 class="module-title">Ring Mod</h2>
+            <span class="led-dot off" aria-hidden="true"></span>
+          </div>
+          <div class="mod-card-body">
+            <p>Pre-distortion ring modulator for tremolo, metallic, and bell-like sidebands.</p>
+            <ul class="mod-specs">
+              <li><strong>Freq:</strong> 20 Hz – 2 kHz</li>
+              <li><strong>Mix:</strong> 0 – 100%</li>
+              <li><strong>Bypass:</strong> On/Off toggle</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="module-card" data-hint="Distortion — 6 waveshaping modes with Drive (1x – 20x), dry/wet Mix, and live transfer curve readout.">
+          <span class="screw tl" aria-hidden="true"></span>
+          <span class="screw tr" aria-hidden="true"></span>
+          <span class="screw bl" aria-hidden="true"></span>
+          <span class="screw br" aria-hidden="true"></span>
+          <div class="module-header">
+            <h2 class="module-title">Distortion</h2>
+          </div>
+          <div class="mod-card-body">
+            <p>6 waveshaping modes: Soft Clipping, Hard Clipping, Logarithmic, Wavefold, Phase Dist, and Bitcrush.</p>
+            <ul class="mod-specs">
+              <li><strong>Drive:</strong> 1x – 20x</li>
+              <li><strong>Mix:</strong> Dry / wet blend</li>
+              <li><strong>Display:</strong> Live curve</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="module-card" data-hint="Amp / Cab — Asymmetric tube-style saturation, 4 speaker voicings, and a 24 dB/oct low-pass cutoff filter.">
+          <span class="screw tl" aria-hidden="true"></span>
+          <span class="screw tr" aria-hidden="true"></span>
+          <span class="screw bl" aria-hidden="true"></span>
+          <span class="screw br" aria-hidden="true"></span>
+          <div class="module-header">
+            <h2 class="module-title">Amp / Cab</h2>
+            <span class="led-dot" aria-hidden="true"></span>
+          </div>
+          <div class="mod-card-body">
+            <p>Asymmetric tube-style saturation with 4 speaker voicings: Amp A, Amp B, Amp C, and Radio.</p>
+            <ul class="mod-specs">
+              <li><strong>Amp Drive:</strong> 1x – 10x</li>
+              <li><strong>Cutoff:</strong> 900 Hz – 7.5 kHz</li>
+              <li><strong>Filter:</strong> 24 dB/oct LP</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="module-card" data-hint="EQ — 3-band equalizer (20 Hz – 20 kHz, -18 to +18 dB graph) with Low shelf, sweepable Mid bell, and High shelf.">
+          <span class="screw tl" aria-hidden="true"></span>
+          <span class="screw tr" aria-hidden="true"></span>
+          <span class="screw bl" aria-hidden="true"></span>
+          <span class="screw br" aria-hidden="true"></span>
+          <div class="module-header">
+            <h2 class="module-title">EQ</h2>
+            <span class="module-subtitle">20–20k</span>
+          </div>
+          <div class="mod-card-body">
+            <p>3-band equalizer covering 20 Hz – 20 kHz on a -18 to +18 dB live response graph.</p>
+            <ul class="mod-specs">
+              <li><strong>Low:</strong> 150 Hz shelf (&plusmn;12 dB)</li>
+              <li><strong>Mid:</strong> 250 Hz – 5 kHz bell</li>
+              <li><strong>High:</strong> 4.5 kHz shelf (&plusmn;12 dB)</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="module-card" data-hint="Out — Master vertical output level fader after all stages. Unity gain is marked at 1.00 (default 0.70).">
+          <span class="screw tl" aria-hidden="true"></span>
+          <span class="screw tr" aria-hidden="true"></span>
+          <span class="screw bl" aria-hidden="true"></span>
+          <span class="screw br" aria-hidden="true"></span>
+          <div class="module-header">
+            <h2 class="module-title">Out</h2>
+          </div>
+          <div class="mod-card-body">
+            <div class="mini-fader" aria-hidden="true">
+              <svg width="38" height="44" viewBox="0 0 38 44">
+                <line x1="6" y1="6" x2="12" y2="6" stroke="var(--text-muted)" stroke-width="1" />
+                <line x1="26" y1="6" x2="32" y2="6" stroke="var(--text-muted)" stroke-width="1" />
+                <line x1="4" y1="16" x2="12" y2="16" stroke="var(--accent)" stroke-width="1.2" />
+                <line x1="26" y1="16" x2="34" y2="16" stroke="var(--accent)" stroke-width="1.2" />
+                <line x1="6" y1="26" x2="12" y2="26" stroke="var(--text-muted)" stroke-width="1" />
+                <line x1="26" y1="26" x2="32" y2="26" stroke="var(--text-muted)" stroke-width="1" />
+                <line x1="6" y1="36" x2="12" y2="36" stroke="var(--text-muted)" stroke-width="1" />
+                <line x1="26" y1="36" x2="32" y2="36" stroke="var(--text-muted)" stroke-width="1" />
+                <rect x="16" y="4" width="6" height="36" rx="3" fill="rgba(0,0,0,0.45)" />
+                <rect x="17.5" y="23" width="3" height="15" rx="1.5" fill="var(--accent)" />
+                <rect x="8" y="18" width="22" height="10" rx="2" fill="var(--card-top)" stroke="rgba(0,0,0,0.55)" stroke-width="1" />
+                <rect x="10" y="22.2" width="18" height="1.6" fill="var(--accent)" />
+              </svg>
+            </div>
+            <ul class="mod-specs">
+              <li><strong>Unity:</strong> 1.00 mark</li>
+              <li><strong>Default:</strong> 0.70</li>
+            </ul>
+          </div>
+        </article>
+
+      </section>
+
+      <section class="module-card" data-hint="Interface details and live theme preview — click any theme row on the right to switch palettes.">
+        <span class="screw tl" aria-hidden="true"></span>
+        <span class="screw tr" aria-hidden="true"></span>
+        <span class="screw bl" aria-hidden="true"></span>
+        <span class="screw br" aria-hidden="true"></span>
+
+        <div class="module-header">
+          <h2 class="module-title">Details &amp; Themes</h2>
+          <span class="module-subtitle">960 &times; 368 px Editor</span>
+        </div>
+
+        <div class="details-grid">
+          <div class="details-col">
+            <h3>Interface &amp; Workflow</h3>
+            <ul class="workflow-list">
+              <li>Double-click any knob or the output fader to reset it.</li>
+              <li>4 built-in presets - for now !!</li>
+              <li>Bottom hover hint bar explains every control as you move the cursor over it.</li>
+              <li>Theme preference is saved automatically to a <code>.settings</code> XML file.</li>
+              <li>Compact 960 &times; 368 px single-window rack interface.</li>
+            </ul>
+          </div>
+
+          <div class="details-col">
+            <h3>Included UI Themes (click to preview)</h3>
+            <ul class="theme-list" id="themeList">
+              <li>
+                <button type="button" class="theme-row active" data-theme-value="default" data-hint="Default Theme — Brushed silver faceplate with cobalt blue accent (#2563EB).">
+                  <span class="led-dot" style="--led-color: #2563EB;" aria-hidden="true"></span>
+                  <span>Default Theme</span>
+                  <span class="theme-desc">#2563EB</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="theme-row" data-theme-value="dark" data-hint="Dark Mode — Dark slate faceplate with bright blue accent (#3B82F6).">
+                  <span class="led-dot" style="--led-color: #3B82F6;" aria-hidden="true"></span>
+                  <span>Dark Mode</span>
+                  <span class="theme-desc">#3B82F6</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="theme-row" data-theme-value="kasane" data-hint="Kasane Theme — Dark charcoal faceplate with crimson red accent (#E63946).">
+                  <span class="led-dot" style="--led-color: #E63946;" aria-hidden="true"></span>
+                  <span>Kasane Theme</span>
+                  <span class="theme-desc">#E63946</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="theme-row" data-theme-value="neru" data-hint="Neru Theme — Dark graphite faceplate with yellow accent (#F5C518).">
+                  <span class="led-dot" style="--led-color: #F5C518;" aria-hidden="true"></span>
+                  <span>Neru Theme</span>
+                  <span class="theme-desc">#F5C518</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="module-card" data-hint="Audio Demo — Switch between Without Plugin (dry) and With LeadMaker (wet) at the same point in the track.">
+          <span class="screw tl" aria-hidden="true"></span>
+          <span class="screw tr" aria-hidden="true"></span>
+          <span class="screw bl" aria-hidden="true"></span>
+          <span class="screw br" aria-hidden="true"></span>
+
+          <div class="module-header">
+              <h2 class="module-title">Audio Demo &mdash; A/B Compare</h2>
+              <span class="module-subtitle">Demo Track by sunnflwr</span>
+          </div>
+
+          <div class="demo-body" data-hint="Listen to LeadMaker's audio processing in a Demo Track made by sunnflwr">
+              <div class="demo-controls">
+                  <div class="transport-group">
+                      <button type="button" id="demoPlayBtn" class="hw-btn play-btn" aria-label="Play demo">
+                          <svg id="demoPlayIcon" width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true">
+                              <path d="M1 1l8 5-8 5V1z" />
+                          </svg>
+                          <span id="demoPlayLabel">Play</span>
+                      </button>
+                      <button type="button" id="demoStopBtn" class="hw-btn icon-btn" title="Stop and reset" aria-label="Stop and reset">
+                          <svg width="9" height="9" viewBox="0 0 9 9" fill="currentColor" aria-hidden="true">
+                              <rect width="9" height="9" rx="1" />
+                          </svg>
+                      </button>
+                  </div>
+
+                  <div class="ab-switch" role="group" aria-label="Compare audio with and without LeadMaker">
+                      <button type="button" id="btnDry" class="ab-btn" aria-pressed="false" data-hint="Dry — Original unprocessed track (LeadMaker bypassed).">
+                          <span class="led-dot off" aria-hidden="true"></span>
+                          <span>Without Plugin</span>
+                      </button>
+                      <button type="button" id="btnWet" class="ab-btn active" aria-pressed="true" data-hint="Wet — Processed through LeadMaker.">
+                          <span class="led-dot" aria-hidden="true"></span>
+                          <span>With LeadMaker</span>
+                      </button>
+                  </div>
+
+                  <div class="demo-vol-wrap" data-hint="Volume — Adjusts playback loudness for both tracks.">
+                      <span class="demo-vol-label">VOL</span>
+                      <input id="demoVolume" class="demo-vol-slider" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Demo playback volume" />
+                  </div>
+              </div>
+
+              <div class="lcd-screen demo-lcd" id="demoLcd">
+                  <div class="demo-lcd-top">
+                      <span class="demo-lcd-badge" id="demoModeReadout">LEADMAKER ON (WITH PLUGIN)</span>
+                      <span class="demo-lcd-time" id="demoTimeReadout">0:00 / 0:00</span>
+                  </div>
+                  <div class="demo-progress-track" id="demoProgressTrack" role="slider" tabindex="0" aria-label="Seek demo track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                      <div class="demo-progress-fill" id="demoProgressFill"></div>
+                      <div class="demo-progress-thumb" id="demoProgressThumb"></div>
+                  </div>
+              </div>
+
+              <p id="demoStatus" class="download-status" role="status" aria-live="polite"></p>
+
+              <audio id="audioDry" preload="metadata"></audio>
+              <audio id="audioWet" preload="metadata"></audio>
+          </div>
+      </section>
+
+    </main>
+
+    <footer class="hint-bar" id="hintBar" aria-live="polite">
+      Hover over any module for details
+    </footer>
+
+  </div>
+
+  <script>
+    const PLUGIN_URL = "downloads//LeadMaker_1.0.0_Setup.exe";
+    const PLUGIN_FILENAME = "LeadMaker_1.0.0_Setup.exe";
+
+    (function () {
+      const DEFAULT_HINT = "Hover over any module for details.";
+      const root = document.documentElement;
+      const themeSelect = document.getElementById("themeSelect");
+      const themeButtons = document.querySelectorAll(".theme-row[data-theme-value]");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const downloadStatus = document.getElementById("downloadStatus");
+      const hintBar = document.getElementById("hintBar");
+      const DEMO_DRY_WAV = "audio/demo-dry.wav";
+      const DEMO_WET_WAV = "audio/demo-wet.wav";
+      const THEME_KEY = "leadmaker-theme";
+      const VALID_THEMES = ["default", "dark", "kasane", "neru"];
+
+      function applyTheme(themeName) {
+         const safeTheme = VALID_THEMES.includes(themeName) ? themeName : "default";
+         root.setAttribute("data-theme", safeTheme);
+         if (themeSelect.value !== safeTheme) {
+         themeSelect.value = safeTheme;
+      }
+      themeButtons.forEach(function (btn) {
+        const isActive = btn.getAttribute("data-theme-value") === safeTheme;
+        btn.classList.toggle("active", isActive);
+      });
+      try {
+        localStorage.setItem(THEME_KEY, safeTheme);
+      } catch (e) {}
+    }
+
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (VALID_THEMES.includes(savedTheme)) {
+        applyTheme(savedTheme);
+      }
+    } catch (e) {}
+
+      themeSelect.addEventListener("change", function () {
+        applyTheme(themeSelect.value);
+      });
+
+      themeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyTheme(btn.getAttribute("data-theme-value"));
+        });
+      });
+
+      if (PLUGIN_URL.trim() !== "") {
+        downloadBtn.setAttribute("href", PLUGIN_URL);
+        downloadBtn.setAttribute("download", PLUGIN_FILENAME);
+      } else {
+        downloadBtn.addEventListener("click", function (event) {
+          event.preventDefault();
+          downloadStatus.innerHTML =
+            "Download link not working.";
+          downloadStatus.classList.add("visible");
+        });
+      }
+
+      const hintTargets = document.querySelectorAll("[data-hint]");
+      hintTargets.forEach(function (el) {
+        el.addEventListener("mouseenter", function () {
+          hintBar.textContent = el.getAttribute("data-hint");
+        });
+        el.addEventListener("mouseleave", function () {
+          hintBar.textContent = DEFAULT_HINT;
+        });
+      });
+
+      const audioDry = document.getElementById("audioDry");
+      const audioWet = document.getElementById("audioWet");
+      const demoPlayBtn = document.getElementById("demoPlayBtn");
+      const demoPlayIcon = document.getElementById("demoPlayIcon");
+      const demoPlayLabel = document.getElementById("demoPlayLabel");
+      const demoStopBtn = document.getElementById("demoStopBtn");
+      const btnDry = document.getElementById("btnDry");
+      const btnWet = document.getElementById("btnWet");
+      const demoVolume = document.getElementById("demoVolume");
+      const demoLcd = document.getElementById("demoLcd");
+      const demoModeReadout = document.getElementById("demoModeReadout");
+      const demoTimeReadout = document.getElementById("demoTimeReadout");
+      const demoProgressTrack = document.getElementById("demoProgressTrack");
+      const demoProgressFill = document.getElementById("demoProgressFill");
+      const demoProgressThumb = document.getElementById("demoProgressThumb");
+      const demoStatus = document.getElementById("demoStatus");
+
+      const PLAY_ICON = '<path d="M1 1l8 5-8 5V1z" />';
+      const PAUSE_ICON = '<rect x="1.5" y="1" width="2.6" height="10" rx="0.6" /><rect x="5.9" y="1" width="2.6" height="10" rx="0.6" />';
+
+      let activeMode = "wet";
+      let isPlaying = false;
+
+      audioDry.src = DEMO_DRY_WAV;
+      audioWet.src = DEMO_WET_WAV;
+      audioDry.volume = parseFloat(demoVolume.value);
+      audioWet.volume = parseFloat(demoVolume.value);
+
+      function getActiveAudio() {
+        return activeMode === "dry" ? audioDry : audioWet;
+      }
+
+      function getOtherAudio() {
+        return activeMode === "dry" ? audioWet : audioDry;
+      }
+
+      function getDuration() {
+        const d = getActiveAudio().duration;
+        if (isFinite(d) && d > 0) return d;
+        const other = getOtherAudio().duration;
+        return (isFinite(other) && other > 0) ? other : 0;
+      }
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return "0:00";
+        const total = Math.floor(sec);
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+        return mins + ":" + (secs < 10 ? "0" : "") + secs;
+      }
+
+      function applyModeUI() {
+        const isDry = activeMode === "dry";
+
+        btnDry.classList.toggle("active", isDry);
+        btnDry.setAttribute("aria-pressed", String(isDry));
+        btnDry.querySelector(".led-dot").classList.toggle("off", !isDry);
+
+        btnWet.classList.toggle("active", !isDry);
+        btnWet.setAttribute("aria-pressed", String(!isDry));
+        btnWet.querySelector(".led-dot").classList.toggle("off", isDry);
+
+        demoLcd.classList.toggle("is-dry", isDry);
+        demoModeReadout.textContent = isDry ? "BYPASSED (WITHOUT PLUGIN)" : "LEADMAKER ON (WITH PLUGIN)";
+
+        audioDry.muted = !isDry;
+        audioWet.muted = isDry;
+      }
+
+      function setPlayingUI(playing) {
+        isPlaying = playing;
+        demoPlayIcon.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+        demoPlayLabel.textContent = playing ? "Pause" : "Play";
+        demoPlayBtn.setAttribute("aria-label", playing ? "Pause demo" : "Play demo");
+      }
+
+      function updateProgress() {
+        const active = getActiveAudio();
+        const dur = getDuration();
+        const cur = isFinite(active.currentTime) ? active.currentTime : 0;
+        const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+
+        demoProgressFill.style.width = pct + "%";
+        demoProgressThumb.style.left = pct + "%";
+        demoProgressTrack.setAttribute("aria-valuenow", String(Math.round(pct)));
+        demoTimeReadout.textContent = formatTime(cur) + " / " + formatTime(dur);
+      }
+
+      function switchMode(mode) {
+        if (activeMode === mode) return;
+        const prev = getActiveAudio();
+        activeMode = mode;
+        const next = getActiveAudio();
+
+        if (next.readyState > 0 && isFinite(prev.currentTime) && Math.abs(next.currentTime - prev.currentTime) > 0.04) {
+          next.currentTime = prev.currentTime;
+        }
+
+        applyModeUI();
+        updateProgress();
+      }
+
+      function stopDemo() {
+        audioDry.pause();
+        audioWet.pause();
+        if (audioDry.readyState > 0) audioDry.currentTime = 0;
+        if (audioWet.readyState > 0) audioWet.currentTime = 0;
+        setPlayingUI(false);
+        updateProgress();
+      }
+
+      demoPlayBtn.addEventListener("click", function () {
+        if (isPlaying) {
+          audioDry.pause();
+          audioWet.pause();
+          setPlayingUI(false);
+          return;
+        }
+
+        demoStatus.classList.remove("visible");
+        demoStatus.textContent = "";
+
+        const active = getActiveAudio();
+        const other = getOtherAudio();
+        if (isFinite(active.currentTime) && other.readyState > 0 && Math.abs(other.currentTime - active.currentTime) > 0.03) {
+          other.currentTime = active.currentTime;
+        }
+
+        applyModeUI();
+        Promise.all([audioDry.play(), audioWet.play()])
+          .then(function () {
+            setPlayingUI(true);
+          })
+          .catch(function () {
+            audioDry.pause();
+            audioWet.pause();
+            setPlayingUI(false);
+            demoStatus.innerHTML =
+              "Could not play audio.";
+            demoStatus.classList.add("visible");
+          });
+      });
+
+      demoStopBtn.addEventListener("click", stopDemo);
+      btnDry.addEventListener("click", function () { switchMode("dry"); });
+      btnWet.addEventListener("click", function () { switchMode("wet"); });
+
+      demoVolume.addEventListener("input", function () {
+        const vol = parseFloat(demoVolume.value);
+        audioDry.volume = vol;
+        audioWet.volume = vol;
+      });
+
+      function seekToRatio(ratio) {
+        const dur = getDuration();
+        if (dur <= 0) return;
+        const clamped = Math.min(1, Math.max(0, ratio));
+        const target = clamped * dur;
+        if (audioDry.readyState > 0) audioDry.currentTime = target;
+        if (audioWet.readyState > 0) audioWet.currentTime = target;
+        updateProgress();
+      }
+
+      demoProgressTrack.addEventListener("click", function (event) {
+        const rect = demoProgressTrack.getBoundingClientRect();
+        seekToRatio((event.clientX - rect.left) / rect.width);
+      });
+
+      demoProgressTrack.addEventListener("keydown", function (event) {
+        const dur = getDuration();
+        if (dur <= 0) return;
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          seekToRatio((getActiveAudio().currentTime + 3) / dur);
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          seekToRatio((getActiveAudio().currentTime - 3) / dur);
+        }
+      });
+
+      [audioDry, audioWet].forEach(function (el) {
+        el.addEventListener("loadedmetadata", updateProgress);
+        el.addEventListener("timeupdate", function () {
+          if (el === getActiveAudio()) updateProgress();
+        });
+        el.addEventListener("ended", function () {
+          if (el === getActiveAudio()) stopDemo();
+        });
+      });
+
+      applyModeUI();
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
